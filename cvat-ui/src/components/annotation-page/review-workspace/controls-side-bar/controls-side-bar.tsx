@@ -16,6 +16,8 @@ import MoveControl from 'components/annotation-page/standard-workspace/controls-
 import FitControl from 'components/annotation-page/standard-workspace/controls-side-bar/fit-control';
 import ResizeControl from 'components/annotation-page/standard-workspace/controls-side-bar/resize-control';
 import IssueControl from './issue-control';
+import { useSelector } from 'react-redux';
+
 
 interface Props {
     canvasInstance: Canvas;
@@ -31,7 +33,8 @@ export default function ControlsSideBarComponent(props: Props): JSX.Element {
     const {
         canvasInstance, activeControl, normalizedKeyMap, rotateFrame, updateActiveControl, frameIsDeleted,
     } = props;
-
+    const user = useSelector((state: CombinedState) =>  state.auth.user);
+    const isAdmin = Boolean(user.isStaff || user.isSuperuser);
     const controlsDisabled = frameIsDeleted;
 
     return (

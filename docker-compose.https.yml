@@ -23,8 +23,8 @@ services:
       TRAEFIK_CERTIFICATESRESOLVERS_lets-encrypt_ACME_TLSCHALLENGE: "true"
       TRAEFIK_CERTIFICATESRESOLVERS_lets-encrypt_ACME_STORAGE: /letsencrypt/acme.json
     ports:
-      - 80:80
-      - 443:443
+      - 8080:80
+      - "8443:443"
     volumes:
       - cvat_letsencrypt:/letsencrypt
 

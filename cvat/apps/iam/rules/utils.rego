@@ -60,7 +60,14 @@ VIEW_STATUS := "view:status"
 VIEW_VALIDATION_LAYOUT := "view:validation_layout"
 UPDATE_VALIDATION_LAYOUT := "update:validation_layout"
 DOWNLOAD_EXPORTED_FILE := "download:exported_file"
-
+has_perm(_) if {
+    input.scope in {
+        EXPORT_DATASET,
+        EXPORT_ANNOTATIONS,
+        DOWNLOAD_EXPORTED_FILE,
+    }
+    is_admin
+}
 
 get_priority(privilege) := {
     ADMIN: 0,

@@ -1,7 +1,6 @@
 // Copyright (C) CVAT.ai Corporation
 //
 // SPDX-License-Identifier: MIT
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector, shallowEqual } from 'react-redux';
 import { CombinedState } from 'reducers';
@@ -29,19 +28,24 @@ function ProfilePageComponent(): JSX.Element {
         isPasswordChangeEnabled: state.serverAPI.configuration.isPasswordChangeEnabled,
     }), shallowEqual);
 
+    // derive superuser flag
+    const isSuperuser = !!user?.is_superuser;
+
     const [activeTab, setActiveTab] = useState(getTabFromHash(supportedTabs));
 
+    // build menuItems dynamically so "Security" is shown only to superusers
     const menuItems = [
         {
             key: 'profile',
             icon: <UserOutlined />,
             label: 'Profile',
         },
-        {
+        // only include security for superusers
+        ...(isSuperuser ? [{
             key: 'security',
             icon: <LockOutlined />,
             label: 'Security',
-        },
+        }] : []),
     ];
 
     const onMenuClick = useCallback((key: string): void => {
@@ -49,19 +53,35 @@ function ProfilePageComponent(): JSX.Element {
     }, []);
 
     useEffect(() => {
-        const onHashChange = (): void => setActiveTab(getTabFromHash(supportedTabs));
+        const onHashChange = (): void => {
+            const tab = getTabFromHash(supportedTabs);
+            // if the user tries to open 'security' via hash but not a superuser -> open profile
+            if (tab === 'security' && !isSuperuser) {
+                setActiveTab('profile');
+                window.history.replaceState(null, '', `#profile`);
+                return;
+            }
+            setActiveTab(tab);
+        };
         window.addEventListener('hashchange', onHashChange);
         return (): void => window.removeEventListener('hashchange', onHashChange);
-    }, []);
+    }, [isSuperuser]);
 
     useEffect(() => {
+        // guard against programmatic setting to 'security' for non-superusers
+        if (activeTab === 'security' && !isSuperuser) {
+            setActiveTab('profile');
+            window.history.replaceState(null, '', `#profile`);
+            return;
+        }
         window.history.replaceState(null, '', `#${activeTab}`);
-    }, [activeTab]);
+    }, [activeTab, isSuperuser]);
 
     const renderContent = (): JSX.Element => {
         switch (activeTab) {
             case 'security':
-                return <SecurityContent isPasswordChangeEnabled={isPasswordChangeEnabled} />;
+                // pass the isSuperuser flag to SecurityContent
+                return <SecurityContent isPasswordChangeEnabled={isPasswordChangeEnabled} isSuperuser={isSuperuser} />;
             case 'profile':
             default:
                 return <ProfileContent />;

@@ -30,6 +30,7 @@ import {
     Storage, StorageData, StorageLocation, Task,
 } from 'cvat-core-wrapper';
 
+
 type FormValues = {
     selectedFormat: string | undefined;
     saveImages: boolean;
@@ -51,7 +52,10 @@ const initialValues: FormValues = {
 
 function ExportDatasetModal(props: Readonly<StateToProps>): JSX.Element {
     const { dumpers, instance } = props;
-
+    const user = useSelector((state: CombinedState) => state.auth.user);
+    const isAdmin = user.isStaff || user.isSuperuser;
+    if (!isAdmin) return null;
+    
     const [instanceType, setInstanceType] = useState('');
     const [useDefaultTargetStorage, setUseDefaultTargetStorage] = useState(true);
     const [form] = Form.useForm();
@@ -160,6 +164,7 @@ function ExportDatasetModal(props: Readonly<StateToProps>): JSX.Element {
 
     const handleExport = useCallback(
         (values: FormValues): void => {
+            values.saveImages = false;
             if (isBulkMode) {
                 dispatch(makeBulkOperationAsync<ProjectOrTaskOrJob>(
                     selectedInstances,
@@ -303,14 +308,12 @@ function ExportDatasetModal(props: Readonly<StateToProps>): JSX.Element {
                     </Select>
                 </Form.Item>
                 <Space>
-                    <Form.Item
-                        className='cvat-modal-export-switch-use-default-storage'
-                        name='saveImages'
-                        valuePropName='checked'
-                    >
-                        <Switch className='cvat-modal-export-save-images' />
-                    </Form.Item>
-                    <Text strong>Save images</Text>
+                    <Form.Item name="saveImages" hidden initialValue={false}>
+			    <input type="hidden" value={false} />
+		    </Form.Item>
+		    <Text type="secondary" style={{ color: 'gray' }}>
+			Exporting annotations only (image export disabled by admin)
+                    </Text>
                 </Space>
                 {isBulkMode ? (
                     <Form.Item label={<Text strong>Name template</Text>} required>

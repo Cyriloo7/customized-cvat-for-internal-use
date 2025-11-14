@@ -153,7 +153,8 @@ class UploadMixin:
         )
 
         location = request.build_absolute_uri()
-        if 'HTTP_X_FORWARDED_HOST' not in request.META:
+        #if 'HTTP_X_FORWARDED_HOST' not in request.META:
+        if 'HTTP_ORIGIN' in request.META:
             location = request.META.get('HTTP_ORIGIN') + request.META.get('PATH_INFO')
 
         # FUTURE-TODO: migrate to common TMP cache where files

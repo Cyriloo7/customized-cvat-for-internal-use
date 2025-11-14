@@ -19,6 +19,7 @@ from .permissions import AccessTokenPermission
 from .serializers import AccessTokenReadSerializer, AccessTokenWriteSerializer
 
 
+
 @extend_schema(tags=["auth"])
 @extend_schema_view(
     list=extend_schema(
@@ -79,6 +80,7 @@ class AccessTokensViewSet(
             return AccessTokenReadSerializer
         else:
             return AccessTokenWriteSerializer
+
 
     def get_queryset(self):
         # Get a new queryset here to avoid potentially outdated constants

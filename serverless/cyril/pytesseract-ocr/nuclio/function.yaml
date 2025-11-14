@@ -1,0 +1,74 @@
+metadata:
+  name: pytesseract-ocr
+  namespace: cvat
+  annotations:
+    name: Text OCR - Pytesseract
+    type: detector
+    spec: |
+      [
+        {
+          "id": 1,
+          "name": "text",
+          "type": "mask",
+          "attributes": [
+            {
+              "name": "transcription",
+              "input_type": "text",
+              "values": [],
+              "mutable": true,
+              "default_value": ""
+            }
+          ]
+        }
+      ]
+
+spec:
+  image: cvat.pytesseract-ocr:latest  
+  description: Simple OCR using PyTesseract
+  runtime: python:3.11
+  handler: main:handler
+
+  build:
+    image: cvat.pytesseract.ocr
+    baseImage: python:3.11
+
+    directives:
+      preCopy:
+        # 1. Disable interactive prompts
+        - kind: ENV
+          value: DEBIAN_FRONTEND=noninteractive
+
+        # 2. Set working directory for all subsequent steps
+        - kind: WORKDIR
+          value: /opt/nuclio/pytesseract
+
+        # 3. Install Tesseract engine, language data, Git, and OS image libs
+        - kind: RUN
+          value: |
+            apt-get update && \
+            apt-get install -y --no-install-recommends \
+              tesseract-ocr tesseract-ocr-all git \
+              libglib2.0-0 libsm6 libxext6 libxrender-dev && \
+            rm -rf /var/lib/apt/lists/*                             # clean up APT caches :contentReference[oaicite:3]{index=3}
+
+        # 4. Install Python OCR/image libraries
+        - kind: RUN
+          value: pip install --no-cache-dir pytesseract Pillow opencv-python-headless  # install Python deps :contentReference[oaicite:4]{index=4}
+
+  env:
+    - name: TESSDATA_PREFIX
+      value: /usr/share/tesseract-ocr/5/tessdata                                             # default lookup path :contentReference[oaicite:8]{index=8}
+
+  platform:
+    attributes:
+      network: cvat                                                                    
+      restartPolicy:
+        name: always
+        maximumRetryCount: 10
+
+  triggers:
+    myHttpTrigger:
+      kind: http
+      attributes:
+        port: 61617
+        maxRequestBodySize: 235929600

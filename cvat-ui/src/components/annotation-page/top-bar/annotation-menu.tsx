@@ -30,6 +30,8 @@ import {
 import { exportActions } from 'actions/export-actions';
 import { importActions } from 'actions/import-actions';
 import { updateJobAsync } from 'actions/jobs-actions';
+ 
+
 
 export enum Actions {
     LOAD_JOB_ANNO = 'load_job_anno',
@@ -104,11 +106,17 @@ function AnnotationMenuComponent(): JSX.Element {
         onClick: uploadAnnotations,
     });
 
-    menuItems.push({
+    const user = useSelector((state: CombinedState) => state.auth.user);
+    const isAdmin = Boolean(user.isStaff || user.isSuperuser);
+
+
+    if (isAdmin) {
+      menuItems.push({
         key: Actions.EXPORT_JOB_DATASET,
         label: 'Export job dataset',
         onClick: exportDataset,
-    });
+      });
+    }
 
     menuItems.push({
         key: Actions.REMOVE_ANNOTATIONS,

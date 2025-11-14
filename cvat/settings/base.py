@@ -39,9 +39,14 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = str(Path(__file__).parents[2])
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 INTERNAL_IPS = ["127.0.0.1"]
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
-
+CSRF_TRUSTED_ORIGINS = ['https://2d9e4f.infolks.info']
+CORS_ALLOWED_ORIGINS = ['https://2d9e4f.infolks.info']
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+USE_X_FORWARDED_HOST = True
 
 def generate_secret_key():
     """
@@ -703,7 +708,7 @@ ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = True
 ACCOUNT_ADAPTER = "cvat.apps.iam.adapters.DefaultAccountAdapterEx"
 
 CVAT_HOST = os.getenv("CVAT_HOST", "localhost")
-CVAT_BASE_URL = os.getenv("CVAT_BASE_URL", f"http://{CVAT_HOST}:8080").rstrip("/")
+CVAT_BASE_URL = os.getenv("CVAT_BASE_URL", f"https://{CVAT_HOST}:8080").rstrip("/")
 
 CLICKHOUSE = {
     "events": {

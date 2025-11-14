@@ -56,11 +56,13 @@ function LoginFormComponent(props: Props): JSX.Element {
 
     const forgotPasswordLink = (
         <Col className='cvat-credentials-link'>
-            <Text strong>
+            {/*
+              <Text strong>
                 <Link to={{ pathname: '/auth/password/reset', search: resetSearch }}>
                     Forgot password?
                 </Link>
-            </Text>
+              </Text>
+	    */}
         </Col>
     );
 
@@ -84,7 +86,8 @@ function LoginFormComponent(props: Props): JSX.Element {
                     !credential && renderRegistrationComponent && (
                         <Row>
                             <Col className='cvat-credentials-link'>
-                                <Text strong>
+                               {/*
+                                  <Text strong>
                                     New user?&nbsp;
                                     <Link to={{
                                         pathname: '/auth/register',
@@ -93,7 +96,8 @@ function LoginFormComponent(props: Props): JSX.Element {
                                     >
                                         Create an account
                                     </Link>
-                                </Text>
+                                  </Text>
+                                */}
                             </Col>
                         </Row>
                     )

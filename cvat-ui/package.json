@@ -66,5 +66,14 @@
     "redux-devtools-extension": "^2.13.9",
     "redux-logger": "^4.0.0",
     "redux-thunk": "^2.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@babel/preset-typescript": "^7.28.5",
+    "@types/babel__core": "^7",
+    "@types/babel__preset-env": "^7",
+    "webpack": "^5.102.1",
+    "webpack-cli": "^6.0.1"
   }
 }

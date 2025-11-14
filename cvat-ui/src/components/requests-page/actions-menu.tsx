@@ -51,6 +51,25 @@ function RequestActionsComponent(props: Readonly<Props>): JSX.Element | null {
         requestsToAct = [requestInstance];
     }
 
+    const makeHref = (url: string): string => {
+        if (!url) return url;
+        // If already absolute URL
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+            // prefer https
+            if (url.startsWith('http://')) {
+                return url.replace(/^http:\/\//, 'https://');
+            }
+            return url;
+        }
+        // Relative path: prefix origin and ensure https origin
+        const origin = window.location.origin.replace(/^http:/, 'https:');
+        // Ensure single slash between origin and path
+        if (url.startsWith('/')) {
+            return `${origin}${url}`;
+        }
+        return `${origin}/${url}`;
+    };
+
     const onDownload = useCallback(() => {
         const requestsToDownload = requestsToAct.filter(downloadable);
 
@@ -59,10 +78,18 @@ function RequestActionsComponent(props: Readonly<Props>): JSX.Element | null {
         }
 
         requestsToDownload.forEach((request) => {
-            const downloadAnchor = window.document.getElementById('downloadAnchor') as HTMLAnchorElement;
-            downloadAnchor.href = request.url!;
-            downloadAnchor.click();
-        });
+		    const link = document.createElement('a');
+		    link.href = makeHref(request.url!);
+		    link.target = '_blank';
+		    link.rel = 'noopener noreferrer';
+		    // optional: suggest filename if possible
+		    const filename = request.url!.split('/').pop();
+		    if (filename) link.download = filename;
+		
+		    document.body.appendChild(link);
+		    link.click();
+		    document.body.removeChild(link);
+		});		
     }, [requestsToAct]);
 
     const onCancel = useCallback(() => {
